@@ -1,0 +1,12 @@
+name = "python-container-demo"
+main = "dockerfile"
+compatibility_date = "2025-01-01"
+
+[container]
+dockerfile = "./Dockerfile"
+context = "."
+
+# Resource limits (Optional)
+[container.resources]
+cpu = 0.5   # 0.5 vCPU
+memory = "512MB"

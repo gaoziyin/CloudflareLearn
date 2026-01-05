@@ -1,0 +1,11 @@
+name = "hyperdrive-demo"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+# Hyperdrive Binding Example
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+
+# 最佳实践：本地开发时连接本地数据库
+# 你可以在 .dev.vars 文件中覆盖 HYPERDRIVE 相关的模拟值
