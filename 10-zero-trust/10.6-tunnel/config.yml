@@ -1,0 +1,17 @@
+tunnel: 8e412345-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+credentials-file: /etc/cloudflared/8e412345-xxxx-xxxx-xxxx-xxxxxxxxxxxx.json
+
+# 遇到连接问题时自动重启
+keepalive-connections: 4
+
+ingress:
+  # 1. 内部 Wiki
+  - hostname: wiki.example.org
+    service: http://localhost:3000
+    
+  # 2. RDP 远程桌面 (需要客户端也装 cloudflared)
+  - hostname: desktop.example.org
+    service: rdp://localhost:3389
+    
+  # 3. 兜底规则 (必须有)
+  - service: http_status:404

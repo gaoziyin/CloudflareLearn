@@ -1,0 +1,210 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Cloudflare DNS 记录配置模板 - 用于参考和自动化部署",
+    "metadata": {
+        "domain": "example.com",
+        "description": "标准网站 DNS 配置模板",
+        "version": "1.0",
+        "lastUpdated": "2026-01-03"
+    },
+    "dnsRecords": [
+        {
+            "type": "A",
+            "name": "@",
+            "content": "192.0.2.1",
+            "proxied": true,
+            "ttl": 1,
+            "comment": "主网站根域名，指向源站服务器",
+            "tags": [
+                "website",
+                "primary"
+            ]
+        },
+        {
+            "type": "A",
+            "name": "www",
+            "content": "192.0.2.1",
+            "proxied": true,
+            "ttl": 1,
+            "comment": "www 子域名，与根域名相同",
+            "tags": [
+                "website",
+                "primary"
+            ]
+        },
+        {
+            "type": "CNAME",
+            "name": "blog",
+            "content": "example.com",
+            "proxied": true,
+            "ttl": 1,
+            "comment": "博客子域名，CNAME 指向根域名",
+            "tags": [
+                "website",
+                "blog"
+            ]
+        },
+        {
+            "type": "A",
+            "name": "api",
+            "content": "192.0.2.2",
+            "proxied": true,
+            "ttl": 1,
+            "comment": "API 服务，可能在不同服务器",
+            "tags": [
+                "api",
+                "backend"
+            ]
+        },
+        {
+            "type": "A",
+            "name": "mail",
+            "content": "192.0.2.3",
+            "proxied": false,
+            "ttl": 3600,
+            "comment": "邮件服务器 - 必须使用 DNS only",
+            "tags": [
+                "mail"
+            ]
+        },
+        {
+            "type": "MX",
+            "name": "@",
+            "content": "mail.example.com",
+            "priority": 10,
+            "ttl": 3600,
+            "comment": "主邮件服务器 MX 记录",
+            "tags": [
+                "mail"
+            ]
+        },
+        {
+            "type": "MX",
+            "name": "@",
+            "content": "mail2.example.com",
+            "priority": 20,
+            "ttl": 3600,
+            "comment": "备用邮件服务器",
+            "tags": [
+                "mail",
+                "backup"
+            ]
+        },
+        {
+            "type": "TXT",
+            "name": "@",
+            "content": "v=spf1 include:_spf.example.com ~all",
+            "ttl": 3600,
+            "comment": "SPF 记录 - 邮件发送验证",
+            "tags": [
+                "mail",
+                "security"
+            ]
+        },
+        {
+            "type": "TXT",
+            "name": "_dmarc",
+            "content": "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com",
+            "ttl": 3600,
+            "comment": "DMARC 记录 - 邮件策略",
+            "tags": [
+                "mail",
+                "security"
+            ]
+        },
+        {
+            "type": "TXT",
+            "name": "@",
+            "content": "google-site-verification=xxxxxxxxxxxx",
+            "ttl": 3600,
+            "comment": "Google Search Console 验证",
+            "tags": [
+                "verification"
+            ]
+        },
+        {
+            "type": "A",
+            "name": "ftp",
+            "content": "192.0.2.4",
+            "proxied": false,
+            "ttl": 3600,
+            "comment": "FTP 服务器 - 必须使用 DNS only",
+            "tags": [
+                "ftp"
+            ]
+        },
+        {
+            "type": "A",
+            "name": "ssh",
+            "content": "192.0.2.1",
+            "proxied": false,
+            "ttl": 3600,
+            "comment": "SSH 连接 - 必须使用 DNS only",
+            "tags": [
+                "ssh",
+                "management"
+            ]
+        },
+        {
+            "type": "CNAME",
+            "name": "cdn",
+            "content": "example.com",
+            "proxied": true,
+            "ttl": 1,
+            "comment": "CDN 子域名，用于静态资源",
+            "tags": [
+                "cdn",
+                "static"
+            ]
+        },
+        {
+            "type": "AAAA",
+            "name": "@",
+            "content": "2001:db8::1",
+            "proxied": true,
+            "ttl": 1,
+            "comment": "IPv6 地址支持",
+            "tags": [
+                "website",
+                "ipv6"
+            ]
+        }
+    ],
+    "proxyGuidelines": {
+        "shouldProxy": [
+            "网站主域名 (A/AAAA 记录)",
+            "API 接口",
+            "静态资源子域名",
+            "需要 DDoS 防护的服务"
+        ],
+        "shouldNotProxy": [
+            "邮件服务器 (A 记录用于 MX)",
+            "MX 记录",
+            "FTP 服务器",
+            "SSH 连接",
+            "游戏服务器",
+            "自定义端口服务",
+            "TXT/SRV 等验证记录"
+        ]
+    },
+    "cloudflareAPIExample": {
+        "$comment": "使用 Cloudflare API 创建 DNS 记录的示例",
+        "endpoint": "https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records",
+        "method": "POST",
+        "headers": {
+            "Authorization": "Bearer {api_token}",
+            "Content-Type": "application/json"
+        },
+        "body": {
+            "type": "A",
+            "name": "example.com",
+            "content": "192.0.2.1",
+            "ttl": 1,
+            "proxied": true
+        }
+    },
+    "terraformExample": {
+        "$comment": "使用 Terraform 管理 DNS 记录的示例",
+        "resourceExample": "resource \"cloudflare_record\" \"www\" {\n  zone_id = var.zone_id\n  name    = \"www\"\n  value   = \"192.0.2.1\"\n  type    = \"A\"\n  proxied = true\n}"
+    }
+}

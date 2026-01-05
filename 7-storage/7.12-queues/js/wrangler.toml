@@ -1,0 +1,13 @@
+name = "queues-demo"
+main = "producer.js"
+
+# 生产者配置
+[[queues.producers]]
+  queue = "my-queue"
+  binding = "MY_QUEUE"
+
+# 消费者配置 (通常在另一个 Worker，这里为了演示写在一起)
+[[queues.consumers]]
+  queue = "my-queue"
+  max_batch_size = 10
+  max_batch_timeout = 5

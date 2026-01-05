@@ -1,0 +1,24 @@
+name = "file-storage-demo"
+main = "index.js"
+compatibility_date = "2024-01-01"
+
+# D1 Database
+[[d1_databases]]
+binding = "DB"
+database_name = "file-db"
+database_id = "xxxx-xxxx-xxxx-xxxx"
+
+# R2 Bucket
+[[r2_buckets]]
+binding = "MY_BUCKET"
+bucket_name = "file-bucket"
+
+# Queue Producer
+[[queues.producers]]
+queue = "file-queue"
+binding = "MY_QUEUE"
+
+# Queue Consumer (Self-consuming)
+[[queues.consumers]]
+queue = "file-queue"
+max_batch_size = 5
